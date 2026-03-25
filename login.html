@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Center</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #800000 0%, #4a0000 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #800000;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            color: #800000;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="email"]:focus, input[type="password"]:focus {
+            outline: none;
+            border-color: #800000;
+            box-shadow: 0 0 15px rgba(128, 0, 0, 0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: #800000;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .login-btn:hover {
+            background: #600000;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(128, 0, 0, 0.4);
+        }
+
+        .login-btn:disabled {
+            background: #999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .error {
+            background: #ffe6e6;
+            color: #cc0000;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #cc0000;
+            display: none;
+        }
+
+        .success {
+            background: #e6ffe6;
+            color: #006600;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #006600;
+            display: none;
+        }
+
+        .redirecting {
+            background: #e6f3ff;
+            color: #0066cc;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #0066cc;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #800000;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .valid-email {
+            border-color: #006600 !important;
+            background: #f0fff0 !important;
+        }
+
+        .invalid-email {
+            border-color: #cc0000 !important;
+            background: #fff0f0 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>Login Center</h1>
+        <p class="subtitle">Secure Access Required</p>
+        
+        <div id="errorMsg" class="error"></div>
+        <div id="successMsg" class="success"></div>
+        <div id="redirectMsg" class="redirecting" style="display: none;">
+            <div class="spinner"></div>
+            <h3>Access Granted!</h3>
+            <p>Redirecting to Scout Registration System...</p>
+        </div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <button type="submit" class="login-btn" id="loginBtn">Login</button>
+        </form>
+        
+        <p style="margin-top: 20px; color: #666; font-size: 0.9rem;">
+            Authorized emails only
+        </p>
+    </div>
+
+    <script>
+        const validEmails = [
+            'viancadejesus804@gmail.com',
+            'gonterybackupacc2009@gmail.com',
+            'kiel.clores26@gmail.com'
+        ];
+
+        const validPassword = 'mnchsbspadmin';
+        const redirectUrl = 'https://sites.google.com/view/mnchsbspregis/scout-regis-system?authuser=2';
+
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const loginForm = document.getElementById('loginForm');
+        const loginBtn = document.getElementById('loginBtn');
+        const errorMsg = document.getElementById('errorMsg');
+        const successMsg = document.getElementById('successMsg');
+        const redirectMsg = document.getElementById('redirectMsg');
+
+        // Real-time email validation
+        emailInput.addEventListener('input', function() {
+            const email = this.value.trim().toLowerCase();
+            if (validEmails.includes(email)) {
+                this.classList.add('valid-email');
+                this.classList.remove('invalid-email');
+            } else if (email) {
+                this.classList.add('invalid-email');
+                this.classList.remove('valid-email');
+            } else {
+                this.classList.remove('valid-email', 'invalid-email');
+            }
+        });
+
+        // Form submission
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = emailInput.value.trim().toLowerCase();
+            const password = passwordInput.value;
+            
+            // Hide previous messages
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+            redirectMsg.style.display = 'none';
+            
+            // Validation
+            if (!validEmails.includes(email)) {
+                showError('❌ Invalid email address. Please use an authorized account.');
+                emailInput.classList.add('invalid-email');
+                return;
+            }
+            
+            if (password !== validPassword) {
+                showError('❌ Incorrect password.');
+                passwordInput.value = '';
+                return;
+            }
+            
+            // Success - show redirecting message and redirect
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Redirecting...';
+            
+            redirectMsg.style.display = 'block';
+            redirectMsg.scrollIntoView({ behavior: 'smooth' });
+            
+            // Redirect after 2.5 seconds
+            setTimeout(() => {
+                window.location.href = redirectUrl;
+            }, 2500);
+        });
+
+        function showError(message) {
+            errorMsg.textContent = message;
+            errorMsg.style.display = 'block';
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Login';
+        }
+
+        // Prevent form submission on Enter in inputs (only submit button works)
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && (e.target === emailInput || e.target === passwordInput)) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
